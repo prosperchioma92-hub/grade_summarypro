@@ -1,0 +1,189 @@
+#B41
+# SCHOOL MANAGEMENT SYSTEM
+# Backend module to process student exam records,
+# validate data, detect patterns, and generate reports.
+
+
+# TASK 1 - Input Collection & Validation
+
+students = []
+
+while True:
+    # Get student name (re-ask if empty, stop if 'done')
+    while True:
+        name = input("Enter student name (or 'done'): ").strip()
+        if name.lower() == "done":
+            break
+        if name == "":
+            print("Name cannot be empty. Please enter a valid name.")
+        else:
+            break
+
+    # Exit outer loop if done
+    if name.lower() == "done":
+        break
+
+    # Get 3 scores with validation (must be integers between 0-100)
+    scores = []
+    for i in range(1, 4):
+        while True:
+            try:
+                score = int(input(f"Enter score {i} (0-100): "))
+                if score < 0 or score > 100:
+                    print("Invalid score. Enter 0–100.")
+                else:
+                    scores.append(score)
+                    break
+            except ValueError:
+                print("Invalid input. Please enter a whole number.")
+
+    # Store student as dictionary with all required keys
+    student = {
+        "name": name,
+        "scores": scores,
+        "average": None,
+        "grade": None,
+        "status": None
+    }
+
+    students.append(student)
+    print(f"Student added.\n")
+
+
+#Average Calculation & Grade Assignment
+
+for student in students:
+
+    # Calculate average rounded to 1 decimal place
+    average = round(sum(student["scores"]) / 3, 1)
+
+    # Determine grade using if/elif/else
+    if average >= 80:
+        grade = "A"
+    elif average >= 65:
+        grade = "B"
+    elif average >= 50:
+        grade = "C"
+    elif average >= 40:
+        grade = "D"
+    else:
+        grade = "F"
+
+    # Determine pass/fail status
+    if average >= 50:
+        status = "PASS"
+    else:
+        status = "FAIL"
+
+    # Update the student's dictionary
+    student["average"] = average
+    student["grade"] = grade
+    student["status"] = status
+
+
+#Find Top Performer (no max() allowed)
+
+top_student = None
+top_average = 0
+
+# Loop to find student with highest average
+for student in students:
+    if student["average"] > top_average:
+        top_average = student["average"]
+        top_student = student
+
+
+#Find Students with Special Score Condition
+
+failing_score_students = []
+perfect_score_students = []
+
+# Check each student's individual scores
+for student in students:
+    for score in student["scores"]:
+
+        # Any individual score below 40
+        if score < 40:
+            if student["name"] not in failing_score_students:
+                failing_score_students.append(student["name"])
+
+        # Any individual score equal to 100
+        if score == 100:
+            if student["name"] not in perfect_score_students:
+                perfect_score_students.append(student["name"])
+
+
+#Calculate Class Average
+
+total = 0
+
+# Accumulate all student averages
+for student in students:
+    total += student["average"]
+
+# Divide by total number of students (guard against zero division)
+if len(students) > 0:
+    class_average = round(total / len(students), 1)
+else:
+    class_average = 0.0
+
+
+#Generate Backend Repot
+
+# Report header
+print("=" * 35)
+print("STUDENT PERFORMANCE REPORT")
+print("=" * 35)
+
+# Print each student's full details
+for i, student in enumerate(students, start=1):
+    print(f"\n{i}. {student['name']}")
+    print(f"   Scores: {student['scores']}")
+    print(f"   Average: {student['average']}")
+    print(f"   Grade: {student['grade']}")
+    print(f"   Status: {student['status']}")
+
+# Summary section
+print("\n" + "=" * 35)
+print(f"Class Average:              {class_average}")
+print(f"Top Performer:              {top_student['name']} ({top_student['average']})")
+
+# Print failing scores list or "None"
+if failing_score_students:
+    print(f"Students with failing scores: {', '.join(failing_score_students)}")
+else:
+    print("Students with failing scores: None")
+
+# Print perfect scores list or "None"
+if perfect_score_students:
+    print(f"Students with perfect scores: {', '.join(perfect_score_students)}")
+else:
+    print("Students with perfect scores: None")
+
+print("=" * 35)
+
+
+#Bonus: Search Feature
+
+# Search loop - runs until user types 'exit'
+while True:
+    search = input("\nEnter a student name to view details (or 'exit' to quit): ").strip()
+
+    if search.lower() == "exit":
+        print("Goodbye!")
+        break
+
+    # Search through students using case-insensitive matching
+    found = False
+    for student in students:
+        if student["name"].lower() == search.lower():
+            print(f"\nName:    {student['name']}")
+            print(f"Scores:  {student['scores']}")
+            print(f"Average: {student['average']}")
+            print(f"Grade:   {student['grade']}")
+            print(f"Status:  {student['status']}")
+            found = True
+            break
+
+    if not found:
+        print("Student not found.")
